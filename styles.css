@@ -44,6 +44,8 @@ a:hover,[data-contact]:hover,#expand:hover,.authorsMore:hover{text-decoration:un
 #stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,21,.34),transparent 24%);z-index:1}
 .side{position:absolute;top:5%;font-size:14px;line-height:1.45;font-weight:530;color:white;letter-spacing:.005em;text-shadow:0 1px 4px #0007;z-index:2;transition:opacity .15s}
 .sim{left:3.7%}.render{right:3.7%}
+#stage.cradle:after{display:none}
+#stage.cradle .sim{color:var(--ink);text-shadow:none}
 .divider{position:absolute;top:0;height:100%;left:var(--split);width:1.6px;background:#fffe;box-shadow:0 0 6px #071d3440;transform:translateX(-50%);pointer-events:none;z-index:3}
 .divider i{display:grid;place-items:center;position:absolute;top:80%;left:50%;transform:translate(-50%,-50%);background:#fffffff2;width:34px;height:34px;border-radius:50%;box-shadow:0 1px 5px #0b1b3140;color:#112a42;transition:background-color .2s}
 .divider svg{width:22px;height:18px}
