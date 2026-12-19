@@ -11,16 +11,25 @@ a:hover,button:hover{color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #328bcc;outline-offset:4px}
 svg{width:1em;height:1em;stroke:currentColor;stroke-width:1.8;fill:none;vertical-align:-.12em;stroke-linejoin:round;stroke-linecap:round}
 .wrap{width:min(1140px,86%);margin:auto}
-.collaborations{display:flex;align-items:center;gap:28px;padding-top:clamp(16px,2vw,30px)}
-#collabTitle{display:flex;align-items:center;gap:22px;flex:1;color:var(--dim);font-size:15px;font-weight:500;white-space:nowrap}
-#collabTitle::after{content:"";height:1px;background:var(--line);flex:1}
-.partners{display:grid;grid-template-columns:1fr .72fr 1fr;align-items:center;gap:clamp(28px,3.4vw,52px);width:clamp(340px,36vw,430px)}
+.industryLinks{display:grid;grid-template-columns:.38fr 1fr;column-gap:clamp(52px,8vw,112px);padding-top:clamp(16px,2vw,30px)}
+.groupTitle{display:flex;align-items:center;gap:16px;flex:1;color:var(--dim);font-size:15px;font-weight:500;white-space:nowrap}
+.groupTitle::after{content:"";height:1px;background:var(--line);flex:1}
+.partners{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .partners a{display:flex;justify-content:center;align-items:center;height:44px;overflow:hidden}
 .partners img{width:100%;display:block;flex:none}
+.partners a[href="#amd"]{width:38%}
+.partners a[href="#amd"] img{filter:brightness(0)}
+.partners a[href="#baidu"]{width:37%}
+.partners a[href="#prio"]{width:18%}
+.partners a[href="#ford"]{width:13.5%}
+.partners a[href="#worldlifter"]{width:18.5%}
+.partners a[href="#spectral"]{width:22%;gap:6%}
+.partners a[href="#spectral"] img:first-child{width:32.8%}
+.partners a[href="#spectral"] img:last-child{width:61.2%}
 /* The horizontal NVIDIA asset includes transparent space on all sides. */
 .partners a[href="#prio"] img{width:121%;transform:translateX(1.2%)}
 .partners a:hover img{opacity:.76}
-#ford{scroll-margin-top:20px}
+.org[id]{scroll-margin-top:20px}
 .intro{display:grid;grid-template-columns:43% 51%;justify-content:space-between;align-items:center;padding:clamp(32px,3.2vw,52px) 0 clamp(55px,5vw,82px)}
 h1,h2{font-family:News,Georgia,serif;font-weight:475;line-height:1;letter-spacing:-.045em}
 h1{font-size:clamp(70px,7.1vw,100px);margin:0 0 17px;word-spacing:.022em;line-height:.95}
@@ -150,11 +159,24 @@ dialog::backdrop{background:#091324b8}body:has(dialog[open]){overflow:hidden}
 label{display:flex;justify-content:center;gap:12px;margin:12px 0}input{accent-color:var(--accent)}
 @media(max-width:1050px){.wrap{width:91%}.intro{grid-template-columns:45% 51%}.scenes{gap:14px}figcaption{font-size:13px}.controls{gap:2px}.history{gap:4%}article{grid-template-columns:30% 1fr}.words p{font-size:15.6px}.side{font-size:13px}}
 @media(max-width:810px){.intro,.history{grid-template-columns:1fr;gap:30px}.intro{padding:46px 0 34px}h1{font-size:68px}.wrap{width:min(89%,650px)}.words p{font-size:16.5px}.scenes{gap:22px}figcaption{font-size:14px}.sectionTitle a{display:none}.citation h3 strong{font-size:26px}.history time{font-size:13px}.block{padding:34px 0}}
-@media(max-width:680px){
-.collaborations{flex-direction:column;align-items:stretch;gap:6px;padding-top:20px}
-#collabTitle{font-size:14px;gap:14px}
-.partners{width:100%;max-width:420px;gap:clamp(20px,7vw,48px)}
+@media(max-width:810px){
+.industryLinks{grid-template-columns:1fr;row-gap:12px;padding-top:16px}
+.groupTitle{font-size:14px;gap:14px}
+.internships{display:flex;align-items:center;gap:18px}
+.internships .partners{width:42%;margin-top:0}
+.internships .partners a{width:41%}
+.collaborations .partners{margin-top:5px}
+.collaborations .partners a[href="#spectral"]{width:24%}
 .intro{padding-top:24px}
+}
+@media(max-width:480px){
+.industryLinks{row-gap:10px}
+.internships{display:block}
+.partners,.internships .partners{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;width:100%;margin-top:4px;justify-items:center}
+.partners a[href="#amd"],.partners a[href="#baidu"]{width:min(66%,92px)}
+.partners a[href="#prio"],.partners a[href="#worldlifter"]{width:min(78%,112px)}
+.partners a[href="#ford"]{width:min(58%,80px)}
+.collaborations .partners a[href="#spectral"]{width:min(90%,134px)}
 }
 @media(max-width:610px){.intro{gap:26px}h1{font-size:61px;margin-bottom:16px}.words p{font-size:16px;margin-bottom:12px;line-height:1.54}
 .links{margin-top:19px}
