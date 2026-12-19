@@ -124,7 +124,7 @@ range.ondblclick=()=>{manual=false;start=performance.now();setSplit(.5);paint()}
 const place=document.createComment('inline demo');
 exhibit.after(place);
 let previousFocus;
-function enlarge(which){
+function enlarge(){
  previousFocus=document.activeElement;
  const box=exhibit.getBoundingClientRect();
  const spacer=document.createElement('div');
@@ -133,8 +133,7 @@ function enlarge(which){
  gallery.append(exhibit);
  gallery.showModal();
  buttonIcon(zoom,'shrink','Close expanded demonstration');
- if(which){playing=!reduced.matches;scene(which)}
- else update();
+ update();
  zoom.focus({preventScroll:true})
 }
 zoom.onclick=()=>gallery.open?gallery.close():enlarge();
@@ -144,7 +143,6 @@ gallery.onclose=()=>{
  if(previousFocus)previousFocus.focus({preventScroll:true});
  update()
 };
-$('[data-lift]').onclick=()=>enlarge('orbit');
 const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()});
 observer.observe(stage);
 const thumbnails=all('article video');
@@ -183,19 +181,26 @@ document.addEventListener('visibilitychange',()=>{update();previews()});
 reduced.onchange=()=>{playing=!reduced.matches;previews();update()};
 scene('cradle');
 
-$('#expand').onclick=function(){
- const state=$('#more').hidden;
- $('#more').hidden=!state;
- this.setAttribute('aria-expanded',state);
- this.querySelector('span').textContent=state?'−':'+'
-};
-all('.authorsMore').forEach(btn=>btn.onclick=()=>{
+function setPublications(showAll){
+ $('#more').hidden=!showAll;
+ $('#expand').setAttribute('aria-expanded',showAll);
+ $('#expand span').textContent=showAll?'−':'+';
+ all('[data-scope]').forEach(btn=>btn.setAttribute('aria-pressed',(btn.dataset.scope==='all')===showAll));
+}
+$('#expand').onclick=()=>setPublications($('#more').hidden);
+all('[data-scope]').forEach(btn=>btn.onclick=()=>{
+ const full=btn.dataset.scope==='all';
+ setPublications(full);
+ all('.authorsMore').forEach(b=>showAuthors(b,full))
+});
+function showAuthors(btn,show){
  const rest=btn.previousElementSibling;
- rest.hidden=!rest.hidden;
+ rest.hidden=!show;
  btn.textContent=rest.hidden?', et al.':'  Show fewer';
  btn.setAttribute('aria-label',rest.hidden?'Show all authors':'Show fewer authors');
- btn.setAttribute('aria-expanded',!rest.hidden)
-});
+ btn.setAttribute('aria-expanded',show)
+}
+all('.authorsMore').forEach(btn=>btn.onclick=()=>showAuthors(btn,btn.previousElementSibling.hidden));
 const slider=$('#flow input'),video=$('#paperDemo video'),flow=$('#flow');
 function mediaFile(name){return name}
 const experiments={
