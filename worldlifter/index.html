@@ -6,10 +6,11 @@
 <title>WorldLifter: Photorealistic, Controllable, and Physics-Grounded Scene Generation from a Single Image</title>
 <meta name="description" content="WorldLifter generates photorealistic robot videos from a single RGB image and simulated motion. The paper presents the method, multi-view results, and real-robot experiments.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=orbit1">
 <script defer src="page.js"></script>
 <script defer src="cameras.js"></script>
-<script defer src="camera-view.js"></script>
+<script defer src="orbit-tracks.js"></script>
+<script defer src="camera-view.js?v=orbit1"></script>
 </head>
 <body id="top">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -92,16 +93,25 @@
     <div id="multi-view" role="region" aria-labelledby="viewTitle">
     <div class="line">
       <h3 id="viewTitle">Multi-view generation</h3>
-      <div class="options" id="viewOptions" role="group" aria-label="Multi-view example"><button data-value="sim" aria-pressed="true">Simulated scene</button><button data-value="droid">DROID</button></div>
+      <div class="options" id="viewOptions" role="group" aria-label="Multi-view example"><button data-value="orbit" aria-pressed="true">DROID · Orbit</button><button data-value="droid">DROID · Fixed</button><button data-value="sim">Simulation</button></div>
     </div>
-    <p id="viewDescription" aria-live="polite">One RGB image supplies the appearance. Simulated geometry guides all three views as the external camera orbits the scene and the wrist camera moves with the gripper.</p>
+    <p id="viewDescription" aria-live="polite">We generate the fixed and wrist views together and sample the orbit view separately. All three follow the same recorded motion at half speed.</p>
     <div class="shot-options">
-      <div class="options" id="taskOptions" role="group" aria-label="Robot action">
+      <div class="options" id="orbitOptions" role="group" aria-label="DROID orbit task">
+        <button data-value="Drawer" aria-pressed="true">Open drawer</button>
+        <button data-value="Egg">Pick up egg</button>
+        <button data-value="Car">Push car</button>
+        <button data-value="Blocks">Lift block</button>
+      </div>
+      <div hidden class="options" id="taskOptions" role="group" aria-label="Robot action">
         <button data-value="Pick" aria-pressed="true">Pick up</button>
         <button data-value="Push">Push</button>
         <button data-value="Drawer">Open drawer</button>
       </div>
-      <label><input type="checkbox" id="showPaths" checked> Camera paths</label>
+      <div class="shot-tools">
+        <button class="textlink" id="shotInput">Input frame</button>
+        <label><input type="checkbox" id="showPaths" checked> Camera paths</label>
+      </div>
     </div>
     <div id="rig">
       <div id="views"></div>
@@ -113,11 +123,12 @@
     </div>
     <div class="transport">
       <button id="shotPlay" aria-label="Pause views"><svg aria-hidden="true"><use href="#pause"/></svg></button>
-      <input type="range" min="0" max="63" step="1" value="0" id="shotTime" aria-label="Scrub all three camera views">
-      <output id="shotStamp" for="shotTime" aria-live="off">0.00 / 4.00 s</output>
+      <input type="range" min="0" max="119" step="1" value="0" id="shotTime" aria-label="Scrub all three camera views">
+      <output id="shotStamp" for="shotTime" aria-live="off">0.00 / 8.00 s</output>
       <button id="shotSpeed" aria-label="Slow motion" aria-pressed="false">1×</button>
     </div>
-    <p id="pathNote" class="note">Drag the background to rotate the 3D view, or drag along a camera path to scrub all three videos. The green line tracks the wrist camera. The point cloud uses the generated source view and its depth.</p>
+    <p id="pathNote" class="note">Drag the background to rotate the 3D view, or drag along a camera path to scrub all three videos. The green line tracks the wrist camera. The point cloud combines the generated view from A with its depth map.</p>
+    <p id="orbitNote" class="note">These NV2b examples use camera A’s first RGB frame for appearance and two external views for geometric alignment. Distances come from the motion controls. Fine details can differ across views.</p>
     </div>
     <details>
       <summary>Training and ablation study</summary>

@@ -2,7 +2,7 @@
 (() => {
   const map=$('#viewMap'), ctx=map.getContext('2d'), rig=$('#rig'), paths=$('#showPaths');
   const slider=$('#shotTime'), stamp=$('#shotStamp'), play=$('#shotPlay'), speed=$('#shotSpeed');
-  const movie=$('#moviePath'), desc=$('#viewDescription'), simulated=desc.textContent;
+  const movie=$('#moviePath'), desc=$('#viewDescription'), orbitText=desc.textContent;
   const colors=['#235fa5','#cc5417','#007c64'], names=['A','B','W'];
   const tau=Math.PI*2, deg=180/Math.PI;
   const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -133,7 +133,15 @@
     ctx.fillStyle=color+'27';ctx.fill();
     dotAt(ctx,origin,8,color,'white',3.5);
     const middle=project(data.center);
-    const lx=origin[0]+(origin[0]<middle[0]?-26:26), ly=origin[1]-19;
+    let lx=origin[0]+(origin[0]<middle[0]?-26:26), ly=origin[1]-19;
+    if(data.cm && i<2){
+      // The orbit begins at A. Place the labels on opposite sides while they overlap.
+      const a=view.tracks[0][0], b=view.tracks[1][frame];
+      if(Math.hypot(a[0]-b[0],a[1]-b[1])<85){
+        lx=origin[0]+(i===0?-26:26);
+        ly=origin[1]+(i===0?24:-20);
+      }
+    }
     ctx.font='bold 25px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.lineWidth=6;ctx.strokeStyle='white';ctx.strokeText(names[i],lx,ly);
     ctx.fillStyle=color;ctx.fillText(names[i],lx,ly);
@@ -161,7 +169,7 @@
   }
   function reset(top=false){
     const p=pose(0,0), c=data.center;
-    yaw=Math.atan2(p[1]-c[1],p[0]-c[0])+({sim:.67,simPush:.25,simDrawer:.62,droidDrawer:1.86}[key]??1.48);
+    yaw=Math.atan2(p[1]-c[1],p[0]-c[0])+({sim:.67,simPush:.25,simDrawer:.62,droidDrawer:1.86,orbitDrawer:-1.50,orbitEgg:1.15,orbitCar:1.15,orbitBlocks:1.15}[key]??1.48);
     tilt=top?Math.PI/2:(data.orbit ? .38 : .5);
     projectScene();drawMap();
   }
@@ -239,7 +247,8 @@
         const travel=(radius(start)-radius(b))*100;
         external='Orbit '+Math.abs(angle).toFixed(1)+'° · '+Math.abs(travel).toFixed(0)+' cm '+(travel>=0?'in':'out');
       }
-      return {uv:[fx*x/z+cx,fy*y/z+cy],readouts:['Fixed',external,'Travel '+Math.round(length*100)+' cm']};
+      const control=data.cm ? data.metric+' '+data.cm[j].toFixed(1)+' cm' : 'Fixed';
+      return {uv:[fx*x/z+cx,fy*y/z+cy],readouts:[control,external,'Travel '+Math.round(length*100)+' cm']};
     });
   }
   function wrist(canvas,j){
@@ -356,15 +365,19 @@
     overlay();
   };
   function show(domain,action){
+    const orbit=domain==='orbit';
+    $('#orbitOptions').hidden=$('#shotInput').hidden=$('#orbitNote').hidden=!orbit;
+    $('#taskOptions').hidden=orbit;
     key=domain+(action==='Pick'?'':action);
     data=cameraTracks[key];cloud=null;
     delete rig.dataset.loading;
     frame=0;last=-1;
     slider.max=data.n-1;
-    desc.textContent=domain==='sim'?simulated:
+    desc.textContent=orbit?orbitText:domain==='sim'?
+      'One RGB image supplies the appearance. Simulated geometry guides all three views as the external camera orbits the scene and the wrist camera moves with the gripper.':
       'The DROID examples use the first RGB frame from camera A and per-view depth derived from the recording. Both external cameras stay fixed while the wrist camera follows the gripper.';
     rig.style.setProperty('--aspect',data.w+'/'+data.h);
-    rows=[[key+'A','Source camera'],[key+'A2B','External camera'],[key+'A2W','Wrist camera']];
+    rows=[[key+'A',orbit?'Fixed camera':'Source camera'],[key+'A2B',orbit?'Moving camera':'External camera'],[key+'A2W','Wrist camera']];
     render('views',rows);
     videos=all('#views video');
     labels=all('#views figcaption').map((cap,i)=>{
@@ -380,11 +393,13 @@
     reset();stampFrame(0);
     updateViews();
   }
+  $('#shotInput').onclick=()=>openMedia([[key+'-input','Input frame · Camera A']]);
   function choose(){
     const active=id=>$('#'+id+' [aria-pressed=true]').dataset.value;
-    show(active('viewOptions'),active('taskOptions'));
+    const domain=active('viewOptions');
+    show(domain,active(domain==='orbit'?'orbitOptions':'taskOptions'));
   }
-  for(const group of ['viewOptions','taskOptions']){
+  for(const group of ['viewOptions','taskOptions','orbitOptions']){
     const buttons=all('#'+group+' button');
     for(const el of buttons) {
       el.setAttribute('aria-pressed',el===buttons[0]);
