@@ -11,7 +11,17 @@ a:hover,button:hover{color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #328bcc;outline-offset:4px}
 svg{width:1em;height:1em;stroke:currentColor;stroke-width:1.8;fill:none;vertical-align:-.12em;stroke-linejoin:round;stroke-linecap:round}
 .wrap{width:min(1140px,86%);margin:auto}
-.intro{display:grid;grid-template-columns:43% 51%;justify-content:space-between;align-items:center;padding:clamp(60px,6vw,94px) 0 clamp(55px,5vw,82px)}
+.collaborations{display:flex;align-items:center;gap:28px;padding-top:clamp(16px,2vw,30px)}
+#collabTitle{display:flex;align-items:center;gap:22px;flex:1;color:var(--dim);font-size:15px;font-weight:500;white-space:nowrap}
+#collabTitle::after{content:"";height:1px;background:var(--line);flex:1}
+.partners{display:grid;grid-template-columns:1fr .72fr 1fr;align-items:center;gap:clamp(28px,3.4vw,52px);width:clamp(340px,36vw,430px)}
+.partners a{display:flex;justify-content:center;align-items:center;height:44px;overflow:hidden}
+.partners img{width:100%;display:block;flex:none}
+/* The horizontal NVIDIA asset includes transparent space on all sides. */
+.partners a[href="#prio"] img{width:121%;transform:translateX(1.2%)}
+.partners a:hover img{opacity:.76}
+#ford{scroll-margin-top:20px}
+.intro{display:grid;grid-template-columns:43% 51%;justify-content:space-between;align-items:center;padding:clamp(32px,3.2vw,52px) 0 clamp(55px,5vw,82px)}
 h1,h2{font-family:News,Georgia,serif;font-weight:475;line-height:1;letter-spacing:-.045em}
 h1{font-size:clamp(70px,7.1vw,100px);margin:0 0 17px;word-spacing:.022em;line-height:.95}
 .words p{line-height:1.58;font-size:clamp(16px,1.29vw,18px);margin:0 0 15px;color:#333e48;letter-spacing:-.014em;text-wrap:pretty}
@@ -140,7 +150,13 @@ dialog::backdrop{background:#091324b8}body:has(dialog[open]){overflow:hidden}
 label{display:flex;justify-content:center;gap:12px;margin:12px 0}input{accent-color:var(--accent)}
 @media(max-width:1050px){.wrap{width:91%}.intro{grid-template-columns:45% 51%}.scenes{gap:14px}figcaption{font-size:13px}.controls{gap:2px}.history{gap:4%}article{grid-template-columns:30% 1fr}.words p{font-size:15.6px}.side{font-size:13px}}
 @media(max-width:810px){.intro,.history{grid-template-columns:1fr;gap:30px}.intro{padding:46px 0 34px}h1{font-size:68px}.wrap{width:min(89%,650px)}.words p{font-size:16.5px}.scenes{gap:22px}figcaption{font-size:14px}.sectionTitle a{display:none}.citation h3 strong{font-size:26px}.history time{font-size:13px}.block{padding:34px 0}}
-@media(max-width:610px){.intro{gap:26px;padding-top:40px}h1{font-size:61px;margin-bottom:16px}.words p{font-size:16px;margin-bottom:12px;line-height:1.54}
+@media(max-width:680px){
+.collaborations{flex-direction:column;align-items:stretch;gap:6px;padding-top:20px}
+#collabTitle{font-size:14px;gap:14px}
+.partners{width:100%;max-width:420px;gap:clamp(20px,7vw,48px)}
+.intro{padding-top:24px}
+}
+@media(max-width:610px){.intro{gap:26px}h1{font-size:61px;margin-bottom:16px}.words p{font-size:16px;margin-bottom:12px;line-height:1.54}
 .links{margin-top:19px}
 h2{font-size:35px}.sectionTitle{margin:0}article{display:block;padding:24px 0}.media{margin-bottom:20px}.row{display:block}.row time{display:block}.row p,footer,.authors{font-size:14px}.side{font-size:12px}.divider i{width:28px;height:28px}.divider svg{width:18px}.scenes{gap:13px}figcaption{font-size:12.5px;margin-top:8px}.controls button{width:25px;font-size:16px}.controls{gap:2px}.meta{font-size:13px}.meta>*+*::before{margin:0 9px}
 #gallery{padding:7px}#gallery figcaption{margin:7px 0 0}#paperDemo{padding:14px}}
