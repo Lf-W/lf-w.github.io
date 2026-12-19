@@ -100,7 +100,11 @@ h3{font-size:clamp(18px,1.46vw,20px);line-height:1.35;letter-spacing:-.026em;fon
 #expand{display:flex;align-items:center;gap:9px;margin-top:10px}
 #expand span{font-size:21px;font-weight:340}
 #more{margin-top:20px}
-.row{display:flex;gap:26px;align-items:baseline}
+.row{display:grid;grid-template-columns:4em minmax(0,1fr);align-items:baseline}
+.row a{display:block;max-width:fit-content;line-height:1.45;font-weight:590;text-wrap:balance}
+.row a span{white-space:nowrap}
+.row .authors{margin:6px 0 3px}
+.row .venue{margin:0;font-size:14px;font-weight:560;color:var(--accent);text-wrap:pretty}
 .row,.history>div>div{border-top:1px solid var(--line);padding:18px 0;font-weight:550}
 .row p,.history p{font-weight:400;color:var(--dim);line-height:1.6;margin-top:6px;font-size:15px}
 time{font-weight:460;color:var(--dim);font-size:14px}
