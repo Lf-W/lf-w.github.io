@@ -31,7 +31,7 @@ const formatTime = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2
 
 // Keep previews silent and load only the ones currently on screen.
 const visible = new Set();
-let updateViews=()=>{}, updateViewPlayer=()=>{};
+let updateViews=()=>{}, updateViewPlayer=()=>{}, updateLift=()=>{};
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const previewsPaused = () => paused || viewer.open || diagram.open || document.hidden;
 function update(video) {
@@ -43,7 +43,7 @@ function update(video) {
   video.muted=true;
   video.play().catch(()=>{});
 }
-function refresh(){ visible.forEach(update); updateViews(); }
+function refresh(){ visible.forEach(update); updateViews(); updateLift(); }
 const observer = new IntersectionObserver(entries=>{
   for (const {target,isIntersecting} of entries) {
     if(!target.isConnected) continue;
@@ -105,7 +105,7 @@ player.after(photo);
 function displayMedia(){
   const [key,title]=current[index];
   $('#videoTitle').textContent=title;
-  const film=key==='worldlifter', still=key.endsWith('-input');
+  const film=key==='worldlifter', still=key.endsWith('-input') || key.startsWith('rebuild/');
   $('#chapters').hidden=!film;
   $('#browse').hidden=current.length<2;
   $('#browse span').textContent=(index+1)+' / '+current.length;

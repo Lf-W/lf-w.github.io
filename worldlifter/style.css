@@ -443,3 +443,32 @@ dialog::backdrop { background: #090b0edf }
   #orbitOptions, #viewOptions { width: 100%; justify-content: space-between; font-size: clamp(13px,3.9vw,16px); column-gap: 6px }
   .shot-tools:has(#shotInput:not([hidden])) { width: 100%; justify-content: space-between }
 }
+
+/* Scene reconstruction */
+#liftSummary { min-height: 3em }
+.lift-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap); margin: 17px 0 18px }
+.lift-pair figcaption, .spin-control { display: flex; align-items: baseline; justify-content: space-between; gap: 14px }
+.lift-pair figcaption { text-align: left }
+.lift-pair .textlink { font-size: 15px; font-style: normal }
+#turntable { position: relative; aspect-ratio: 16/9; background: #f7f9fa }
+#turnAngle { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: ew-resize; opacity: 0; touch-action: pan-y }
+#turntable:focus-within { outline: 2px solid var(--link); outline-offset: 2px }
+#liftImage, #liftSteps img { object-fit: contain; background: #f6f7f7 }
+#liftSteps { grid-column: 1/-1; display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 12px }
+#liftSteps button { font-size: 16px; color: var(--link); display: grid; gap: 5px }
+#liftSteps img { aspect-ratio: 16/9 }
+#liftSteps :is(button[aria-pressed=true],button:hover) img { outline: 2px solid var(--link); outline-offset: 2px }
+#liftSteps button[aria-pressed=true] { color: var(--ink); font-weight: 550 }
+#liftDetail { max-width: none; margin-top: 12px }
+#liftResult { font-size: 17px; margin-top: 12px; max-width: none }
+#viewer .playerbox img { max-height: 70dvh; object-fit: contain }
+@media(max-width:800px){
+  #liftSteps { grid-template-columns: repeat(4,minmax(0,1fr)) }
+}
+@media(max-width:650px){
+  .lift-pair { grid-template-columns: 1fr; gap: 14px; margin: 12px 0 16px }
+  #liftSteps { gap: 9px; grid-row: 2 }
+  #liftSteps button { font-size: 14px; gap: 3px }
+  #liftCases { width: 100%; justify-content: space-between }
+  #liftSummary { font-size: 17px }
+}

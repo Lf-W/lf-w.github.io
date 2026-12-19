@@ -6,8 +6,9 @@
 <title>WorldLifter: Photorealistic, Controllable, and Physics-Grounded Scene Generation from a Single Image</title>
 <meta name="description" content="WorldLifter generates photorealistic robot videos from a single RGB image and simulated motion. The paper presents the method, multi-view results, and real-robot experiments.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=orbit1">
-<script defer src="page.js"></script>
+<link rel="stylesheet" href="style.css?v=lift1">
+<script defer src="page.js?v=lift1"></script>
+<script defer src="rebuild.js"></script>
 <script defer src="cameras.js"></script>
 <script defer src="orbit-tracks.js"></script>
 <script defer src="camera-view.js?v=orbit1"></script>
@@ -69,8 +70,42 @@
         <p><strong>Video generation.</strong> Given a joint trajectory, the simulator computes how objects move. A fine-tuned Wan2.2 model uses that motion and the photo to render the original view or a new one.</p>
       </figcaption>
     </figure>
+    <div id="reconstruction" role="region" aria-labelledby="liftTitle">
+      <div class="line">
+        <h3 id="liftTitle">Stage 1 · Scene reconstruction</h3>
+        <div class="options" id="liftCases" role="group" aria-label="Reconstruction example">
+          <button data-value="ur" aria-pressed="true">UR7e</button>
+          <button data-value="omx">OMX</button>
+          <button data-value="pot">VITRA</button>
+          <button data-value="cabinet">DROID</button>
+        </div>
+      </div>
+      <p id="liftSummary"></p>
+      <div class="lift-pair">
+        <figure>
+          <button class="tile" id="inspectLift" aria-haspopup="dialog">
+            <img id="liftImage" loading="lazy" alt="">
+            <span class="zoom"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          </button>
+          <figcaption><span id="liftCaption"></span><button class="textlink" id="liftEnlarge">Enlarge</button></figcaption>
+        </figure>
+        <figure>
+          <div id="turntable">
+            <video muted loop playsinline preload="none" id="liftOrbit" aria-label="360-degree view of the reconstructed meshes"></video>
+            <input type="range" min="0" max="179" value="0" id="turnAngle" aria-label="Rotate the reconstructed scene">
+          </div>
+          <figcaption><span>Assembled scene</span><div class="spin-control">
+            <button id="spinToggle" class="textlink">Pause</button>
+            <button id="spinReset" class="textlink">Reset</button>
+          </div></figcaption>
+        </figure>
+        <div id="liftSteps" role="group" aria-label="Reconstruction stages"></div>
+      </div>
+      <p class="note" id="liftDetail" aria-live="polite"></p>
+      <p id="liftResult">On 14 synthetic scenes, using the robot as a scale reference reduced mean object position error from 51.0 cm with depth alone to 3.2 cm. <a href="WorldLifter.pdf#page=15" target="_blank" rel="noopener">Tables S3 and S4</a> report the synthetic comparison and silhouette overlap on real images.</p>
+    </div>
     <div class="line">
-      <h3>Scene reconstruction and rendering</h3>
+      <h3>Stage 2 · From simulation to video</h3>
       <div class="options" id="pipelineOptions" role="group" aria-label="Pipeline example"><button data-value="ur" aria-pressed="true">UR7e</button><button data-value="cradle">Newton’s cradle</button></div>
     </div>
     <div id="pipeline" class="four"></div>
@@ -210,10 +245,10 @@
   </div>
 </dialog>
 <dialog id="viewer" aria-labelledby="videoTitle">
-  <div class="dialogbar"><h3 id="videoTitle"></h3><button id="dismiss" aria-label="Close video"><svg><use href="#close"/></svg></button></div>
+  <div class="dialogbar"><h3 id="videoTitle"></h3><button id="dismiss" aria-label="Close media"><svg><use href="#close"/></svg></button></div>
   <div class="playerbox"><video id="player" controls playsinline></video><canvas id="moviePath" hidden aria-hidden="true"></canvas></div>
   <div id="chapters" aria-label="Video chapters"></div>
-  <div id="browse"><button id="before" aria-label="Previous video"><svg class="back"><use href="#next"/></svg></button><span></span><button id="after" aria-label="Next video"><svg><use href="#next"/></svg></button></div>
+  <div id="browse"><button id="before" aria-label="Previous item"><svg class="back"><use href="#next"/></svg></button><span></span><button id="after" aria-label="Next item"><svg><use href="#next"/></svg></button></div>
 </dialog>
 </body>
 </html>
