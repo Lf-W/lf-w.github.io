@@ -6,10 +6,10 @@
 <title>WorldLifter: Photorealistic, Controllable, and Physics-Grounded Scene Generation from a Single Image</title>
 <meta name="description" content="WorldLifter generates photorealistic robot videos from a single RGB image and simulated motion. The paper presents the method, multi-view results, and real-robot experiments.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css">
 <script defer src="page.js"></script>
-<script defer src="cameras.js?v=3"></script>
-<script defer src="camera-view.js?v=3"></script>
+<script defer src="cameras.js"></script>
+<script defer src="camera-view.js"></script>
 </head>
 <body id="top">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -92,18 +92,16 @@
     <div id="multi-view" role="region" aria-labelledby="viewTitle">
     <div class="line">
       <h3 id="viewTitle">Multi-view generation</h3>
-      <label class="paths-toggle"><input type="checkbox" id="showPaths" checked> Camera paths</label>
+      <div class="options" id="viewOptions" role="group" aria-label="Multi-view example"><button data-value="sim" aria-pressed="true">Simulated scene</button><button data-value="droid">DROID</button></div>
     </div>
-    <p id="viewDescription" aria-live="polite">WorldLifter generates all three videos using the first RGB frame from camera A and per-view depth derived from a DROID recording. The wrist camera moves with the gripper.</p>
+    <p id="viewDescription" aria-live="polite">One RGB image supplies the appearance. Simulated geometry guides all three views as the external camera orbits the scene and the wrist camera moves with the gripper.</p>
     <div class="shot-options">
-      <div class="options" id="taskOptions" role="group" aria-label="Generated scene">
-        <button data-value="blocks" aria-pressed="true">Blocks</button>
-        <button data-value="potLid">Pot lid</button>
-        <button data-value="toyCar">Toy car</button>
-        <button data-value="cabinet">Drawer</button>
-        <button data-value="sinkCup">Kitchen sink</button>
-        <button data-value="cupOrbit">Cup orbit</button>
+      <div class="options" id="taskOptions" role="group" aria-label="Robot action">
+        <button data-value="Pick" aria-pressed="true">Pick up</button>
+        <button data-value="Push">Push</button>
+        <button data-value="Drawer">Open drawer</button>
       </div>
+      <label><input type="checkbox" id="showPaths" checked> Camera paths</label>
     </div>
     <div id="rig">
       <div id="views"></div>
@@ -115,11 +113,11 @@
     </div>
     <div class="transport">
       <button id="shotPlay" aria-label="Pause views"><svg aria-hidden="true"><use href="#pause"/></svg></button>
-      <input type="range" min="0" max="59" step="1" value="0" id="shotTime" aria-label="Scrub all camera views">
+      <input type="range" min="0" max="63" step="1" value="0" id="shotTime" aria-label="Scrub all three camera views">
       <output id="shotStamp" for="shotTime" aria-live="off">0.00 / 4.00 s</output>
       <button id="shotSpeed" aria-label="Slow motion" aria-pressed="false">1×</button>
     </div>
-    <p id="pathNote" class="note">Drag the background to rotate the point cloud, or drag a camera path to scrub the videos. <span id="traceNote">The green line tracks the wrist camera.</span></p>
+    <p id="pathNote" class="note">Drag the background to rotate the 3D view, or drag along a camera path to scrub all three videos. The green line tracks the wrist camera. The point cloud uses the generated source view and its depth.</p>
     </div>
     <details>
       <summary>Training and ablation study</summary>

@@ -2,7 +2,7 @@
 (() => {
   const map=$('#viewMap'), ctx=map.getContext('2d'), rig=$('#rig'), paths=$('#showPaths');
   const slider=$('#shotTime'), stamp=$('#shotStamp'), play=$('#shotPlay'), speed=$('#shotSpeed');
-  const movie=$('#moviePath'), desc=$('#viewDescription'), droidText=desc.textContent;
+  const movie=$('#moviePath'), desc=$('#viewDescription'), simulated=desc.textContent;
   const colors=['#235fa5','#cc5417','#007c64'], names=['A','B','W'];
   const tau=Math.PI*2, deg=180/Math.PI;
   const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -148,7 +148,7 @@
       line(ctx,[project([x-.8,y+t,z]),project([x+.8,y+t,z])],'#dce2e6',1.45);
     }
     points();
-    for(let i=0;i<tracks.length;i++){
+    for(let i=0;i<3;i++){
       const track=tracks[i], p=pose(i,frame);
       line(ctx,[project(p),project([p[0],p[1],z])],colors[i]+'88',1.8,[5,7]);
       if(track.length>1){
@@ -157,12 +157,12 @@
         line(ctx,track.slice(0,frame+1),colors[i],5.5);
       }
     }
-    tracks.forEach((_,i)=>camera(i));
+    camera(0);camera(1);camera(2);
   }
   function reset(top=false){
     const p=pose(0,0), c=data.center;
-    yaw=Math.atan2(p[1]-c[1],p[0]-c[0])+({cupOrbit:.42,potLid:.8,blocks:-.82,toyCar:-1,cabinet:-1.05,sinkCup:-.74}[key]??1.48);
-    tilt=top?Math.PI/2:(data.orbit ? .48 : .45);
+    yaw=Math.atan2(p[1]-c[1],p[0]-c[0])+({sim:.67,simPush:.25,simDrawer:.62,droidDrawer:1.86}[key]??1.48);
+    tilt=top?Math.PI/2:(data.orbit ? .38 : .5);
     projectScene();drawMap();
   }
   $('#planTop').onclick=()=>reset(true);
@@ -219,35 +219,31 @@
     projectScene();drawMap();
   };
 
-  // For DROID, project the wrist camera center into the fixed source camera.
-  // The two-view UR7e example has a moving external camera and a tracked cup.
+  // Project the wrist camera center into the calibrated, fixed source camera.
   function makeMetrics(){
     const a=pose(0,0), [fx,fy,cx,cy]=data.cam[0].K;
-    if(data.orbit){
-      const origin=data.orbit;
-      const az=p=>Math.atan2(p[1]-origin[1],p[0]-origin[0]);
-      const radius=p=>Math.hypot(p[0]-origin[0],p[1]-origin[1]);
-      return data.cam[1].pose.map((b,j)=>{
-        const delta=az(b)-az(a);
-        const angle=Math.atan2(Math.sin(delta),Math.cos(delta))*deg;
-        const cm=(radius(a)-radius(b))*100;
-        const external='Orbit '+Math.abs(angle).toFixed(1)+'° · '+Math.abs(cm).toFixed(0)+' cm in';
-        return {uv:data.cup[j],readouts:['Fixed',external]};
-      });
-    }
     let length=0;
+    const start=pose(1,0), origin=data.orbit;
     return data.cam[2].pose.map((w,j)=>{
       const rel=[w[0]-a[0],w[1]-a[1],w[2]-a[2]];
       const [x,y,z]=[3,6,9].map(k=>dot(a.slice(k,k+3),rel));
       const prev=pose(2,Math.max(0,j-1));
       length+=Math.hypot(w[0]-prev[0],w[1]-prev[1],w[2]-prev[2]);
-      return {uv:[fx*x/z+cx,fy*y/z+cy],readouts:['Fixed','Fixed','Travel '+Math.round(length*100)+' cm']};
+      let external='Fixed';
+      if(origin){
+        const b=pose(1,j);
+        const az=p=>Math.atan2(p[1]-origin[1],p[0]-origin[0]);
+        const radius=p=>Math.hypot(...origin.map((v,k)=>p[k]-v));
+        const delta=az(b)-az(start);
+        const angle=Math.atan2(Math.sin(delta),Math.cos(delta))*deg;
+        const travel=(radius(start)-radius(b))*100;
+        external='Orbit '+Math.abs(angle).toFixed(1)+'° · '+Math.abs(travel).toFixed(0)+' cm '+(travel>=0?'in':'out');
+      }
+      return {uv:[fx*x/z+cx,fy*y/z+cy],readouts:['Fixed',external,'Travel '+Math.round(length*100)+' cm']};
     });
   }
-  function drawTrace(canvas,j){
-    const g=canvas.getContext('2d'), scale=data.w/640;
-    const track=metrics.map(m=>[m.uv[0]/scale,m.uv[1]/scale]);
-    g.save();g.scale(scale,scale);
+  function wrist(canvas,j){
+    const g=canvas.getContext('2d'), track=metrics.map(m=>m.uv);
     g.clearRect(0,0,canvas.width,canvas.height);
     g.lineCap='round';g.lineJoin='round';
     line(g,track,'#09252099',6);
@@ -255,7 +251,6 @@
     line(g,track.slice(0,j+1),'#43f4b3',4.2);
     dotAt(g,track[j],10,'#082b23cc','#fff',2.4);
     dotAt(g,track[j],5.4,'#43f4b3','#143028',1);
-    g.restore();
   }
   function stampFrame(j){
     frame=clamp(j,0,data.n-1);
@@ -267,7 +262,7 @@
     slider.setAttribute('aria-valuetext','Frame '+(frame+1)+' of '+data.n+', '+sec.toFixed(2)+' seconds');
     if(!paths.checked) return;
     labels.forEach((el,i)=>el.textContent=metrics[frame].readouts[i]);
-    drawTrace(trace,frame);drawMap();
+    wrist(trace,frame);drawMap();
   }
   function animate(){
     raf=0;
@@ -349,34 +344,27 @@
       if(j!==prev){
         const g=movie.getContext('2d');
         g.clearRect(0,0,data.w,data.h);
-        if(index===0) drawTrace(movie,j);
-        g.save();g.scale(data.w/640,data.w/640);
+        if(index===0) wrist(movie,j);
         g.font='500 16px Arial';
         const msg=metrics[j].readouts[index];
         g.fillStyle='#102028b0';g.fillRect(12,12,g.measureText(msg).width+18,29);
-        g.fillStyle='white';g.fillText(msg,21,32);g.restore();
+        g.fillStyle='white';g.fillText(msg,21,32);
         prev=j;
       }
       playerLoop=requestAnimationFrame(overlay);
     }
     overlay();
   };
-  function show(id){
-    key=id;
+  function show(domain,action){
+    key=domain+(action==='Pick'?'':action);
     data=cameraTracks[key];cloud=null;
     delete rig.dataset.loading;
     frame=0;last=-1;
     slider.max=data.n-1;
-    rig.classList.toggle('orbit',!!data.orbit);
-    desc.textContent=data.orbit
-      ? 'WorldLifter generates both videos from one photograph and the same simulated grasp. Camera A stays fixed while camera B moves closer and orbits 35° around the UR7e.'
-      : droidText;
-    $('#traceNote').textContent=data.orbit
-      ? 'The orange path shows camera B’s motion. The green line tracks the cup in view A.'
-      : 'The green line tracks the wrist camera.';
+    desc.textContent=domain==='sim'?simulated:
+      'The DROID examples use the first RGB frame from camera A and per-view depth derived from the recording. Both external cameras stay fixed while the wrist camera follows the gripper.';
     rig.style.setProperty('--aspect',data.w+'/'+data.h);
-    rows=data.orbit ? [['ur','Fixed camera'],['orbit','Orbiting camera']]
-      : [[key+'A','Source view'],[key+'A2B','External view'],[key+'A2W','Wrist view']];
+    rows=[[key+'A','Source camera'],[key+'A2B','External camera'],[key+'A2W','Wrist camera']];
     render('views',rows);
     videos=all('#views video');
     labels=all('#views figcaption').map((cap,i)=>{
@@ -392,9 +380,22 @@
     reset();stampFrame(0);
     updateViews();
   }
-  options('taskOptions',id=>{
-    if(id!==key) show(id);
-  });
+  function choose(){
+    const active=id=>$('#'+id+' [aria-pressed=true]').dataset.value;
+    show(active('viewOptions'),active('taskOptions'));
+  }
+  for(const group of ['viewOptions','taskOptions']){
+    const buttons=all('#'+group+' button');
+    for(const el of buttons) {
+      el.setAttribute('aria-pressed',el===buttons[0]);
+      el.onclick=()=>{
+        if(el.getAttribute('aria-pressed')==='true') return;
+        for(const b of buttons) b.setAttribute('aria-pressed',b===el);
+        choose();
+      };
+    }
+  }
+  choose();
   const visibility=new IntersectionObserver(entries=>{
     inView=entries[0].isIntersecting;
     updateViews();
